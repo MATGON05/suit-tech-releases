@@ -1,4 +1,4 @@
-﻿const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer } = require('electron');
 
 console.log('✅ PRELOAD CARREGADO!');
 
@@ -19,6 +19,11 @@ contextBridge.exposeInMainWorld('electron', {
     supabaseLogout: () => ipcRenderer.invoke('supabase-logout'),
     supabaseStatus: () => ipcRenderer.invoke('supabase-status'),
     supabaseCrud: (operacao, colecao, payload) => ipcRenderer.invoke('supabase-crud', operacao, colecao, payload),
+    suitFinanceAiStatus: () => ipcRenderer.invoke('suit-finance-ai-status'),
+    suitFinanceAiInterpret: (mensagem) => ipcRenderer.invoke('suit-finance-ai-interpret', mensagem),
+    mobileGatewayStatus: () => ipcRenderer.invoke('mobile-gateway-status'),
+    mobileGatewayNovoCodigo: () => ipcRenderer.invoke('mobile-gateway-novo-codigo'),
+    infoAtualizacao: () => ipcRenderer.invoke('atualizacao-info'),
     verificarAtualizacao: () => ipcRenderer.invoke('atualizacao-verificar'),
     baixarAtualizacao: () => ipcRenderer.invoke('atualizacao-baixar'),
     instalarAtualizacao: () => ipcRenderer.invoke('atualizacao-instalar'),

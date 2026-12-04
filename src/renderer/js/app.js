@@ -51,6 +51,12 @@ window.suitAplicarPermissaoPagina = function() {
         return false;
     }
     if (!pagina || pagina === 'login' || pagina === 'index') return true;
+    if (pagina === 'agente-financeiro') {
+        const sessao = window.suitSessaoAtual();
+        const perfil = sessao.perfil || (sessao.usuario === 'admin' ? 'admin' : 'atendente');
+        if (perfil !== 'admin') { alert('O SUIT FINANCE AI é restrito ao administrador.'); window.location.replace('index.html'); return false; }
+        return true;
+    }
     if (pagina === 'usuarios') {
         const sessao = window.suitSessaoAtual();
         if ((sessao.perfil || (sessao.usuario === 'admin' ? 'admin' : 'atendente')) !== 'admin') {

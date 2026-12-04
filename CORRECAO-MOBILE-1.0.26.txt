@@ -1,0 +1,15 @@
+SUIT TECH Mobile - versão 1.0.26
+
+Correções:
+1. Pareamento compatível com clientes mobile que enviam identificador ausente ou antigo.
+   O servidor gera um identificador aleatório para o registro do dispositivo.
+2. Cache do PWA atualizado para v3.
+   O Service Worker passa a buscar os arquivos atualizados primeiro, atualiza o cache
+   e ativa a nova versão sem depender de fechar/abrir o Safari.
+3. Mantido o prazo de dispositivo confiável de 30 dias já previsto na versão 1.0.25.
+4. Mantida a tela Novo orçamento já presente na versão 1.0.25.
+
+Observações:
+- Este pacote contém código-fonte, não um instalador EXE compilado.
+- Gerar no Windows com npm install e npm run build.
+- Antes de instalar, manter backup dos dados e não desinstalar a versão anterior.

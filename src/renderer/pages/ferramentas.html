@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -198,7 +198,7 @@
       <div class="ferramenta-card">
         <h3>🔄 Atualização do Sistema</h3>
         <p style="color:var(--text-secondary);">Verifique novas versões publicadas e atualize sem reinstalar manualmente.</p>
-        <div id="resultado-atualizacao" class="resultado" style="display:block;">Versão instalada: <strong id="versao-atual">1.0.16</strong></div>
+        <div id="resultado-atualizacao" class="resultado" style="display:block;">Versão instalada: <strong id="versao-atual">consultando...</strong></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
           <button class="btn btn-primary" onclick="verificarAtualizacao()" id="btn-verificar-atualizacao">🔍 Verificar atualização</button>
           <button class="btn btn-success" onclick="baixarAtualizacao()" id="btn-baixar-atualizacao" style="display:none;">⬇️ Baixar atualização</button>
@@ -228,32 +228,57 @@
       el.innerHTML = texto;
       el.style.display = 'block';
     }
+    function escaparTexto(valor) {
+      return String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function aplicarEstadoAtualizacao(dados) {
+      if (!dados) return;
+      if (dados.versaoAtual) document.getElementById('versao-atual').textContent = dados.versaoAtual;
+      const baixar = document.getElementById('btn-baixar-atualizacao');
+      const instalar = document.getElementById('btn-instalar-atualizacao');
+      if (dados.status === 'verificando') mostrarAtualizacao('⏳ Verificando se existe uma versão nova...');
+      if (dados.status === 'disponivel') {
+        mostrarAtualizacao(`🆕 Nova versão disponível: <strong>${escaparTexto(dados.versao || dados.versaoNova)}</strong>`);
+        baixar.style.display = 'inline-block'; baixar.disabled = false; instalar.style.display = 'none';
+      }
+      if (dados.status === 'baixando') mostrarAtualizacao(`⬇️ Baixando atualização... ${Number(dados.percentual || 0)}%`);
+      if (dados.status === 'baixado') {
+        mostrarAtualizacao(`✅ Versão ${escaparTexto(dados.versao)} baixada. Reinicie para concluir a instalação.`);
+        baixar.style.display = 'none'; instalar.style.display = 'inline-block';
+      }
+      if (dados.status === 'atualizado') mostrarAtualizacao(`✅ SUIT TECH atualizado. Versão <strong>${escaparTexto(dados.versao || dados.versaoAtual)}</strong>.`);
+      if (dados.status === 'erro') mostrarAtualizacao('❌ ' + escaparTexto(dados.mensagem || 'Erro ao verificar atualização.'), 'erro');
+    }
+    async function carregarInfoAtualizacao() {
+      const info = await window.electron?.infoAtualizacao?.();
+      if (info?.versaoAtual) document.getElementById('versao-atual').textContent = info.versaoAtual;
+      if (info?.empacotado === false) mostrarAtualizacao('ℹ️ O atualizador funciona na versão instalada pelo instalador do Windows.', 'aviso');
+      aplicarEstadoAtualizacao(info?.estado);
+    }
     async function verificarAtualizacao() {
       const btn = document.getElementById('btn-verificar-atualizacao');
-      btn.disabled = true; mostrarAtualizacao('⏳ Consultando GitHub Releases...');
-      const r = await window.electron?.verificarAtualizacao?.();
-      btn.disabled = false;
-      if (!r?.sucesso) return mostrarAtualizacao('ℹ️ ' + (r?.mensagem || r?.erro || 'Atualização indisponível neste ambiente.'), 'aviso');
-      if (r.versaoNova) {
-        mostrarAtualizacao(`✅ Nova versão disponível: <strong>${r.versaoNova}</strong>`);
-        document.getElementById('btn-baixar-atualizacao').style.display = 'inline-block';
-      } else mostrarAtualizacao(`✅ Sistema atualizado. Versão <strong>${r.versaoAtual}</strong>.`);
+      btn.disabled = true; mostrarAtualizacao('⏳ Consultando as versões publicadas no GitHub...');
+      try {
+        const r = await window.electron?.verificarAtualizacao?.();
+        if (!r?.sucesso) return mostrarAtualizacao('ℹ️ ' + escaparTexto(r?.mensagem || r?.erro || 'Atualização indisponível neste ambiente.'), 'aviso');
+        if (r.versaoNova) aplicarEstadoAtualizacao({status:'disponivel', versao:r.versaoNova, versaoAtual:r.versaoAtual});
+        else if (r.estado) aplicarEstadoAtualizacao(r.estado);
+        else mostrarAtualizacao(`✅ Sistema atualizado. Versão <strong>${escaparTexto(r.versaoAtual)}</strong>.`);
+      } catch (e) { mostrarAtualizacao('❌ ' + escaparTexto(e.message), 'erro'); }
+      finally { btn.disabled = false; }
     }
     async function baixarAtualizacao() {
-      document.getElementById('btn-baixar-atualizacao').disabled = true;
-      mostrarAtualizacao('⬇️ Baixando atualização...');
+      const btn = document.getElementById('btn-baixar-atualizacao');
+      btn.disabled = true; mostrarAtualizacao('⬇️ Preparando download da atualização...');
       const r = await window.electron?.baixarAtualizacao?.();
-      if (!r?.sucesso) { document.getElementById('btn-baixar-atualizacao').disabled = false; return mostrarAtualizacao('❌ ' + (r?.erro || 'Falha no download.'), 'erro'); }
+      if (!r?.sucesso) { btn.disabled = false; return mostrarAtualizacao('❌ ' + escaparTexto(r?.erro || 'Falha no download.'), 'erro'); }
     }
-    async function instalarAtualizacao() { await window.electron?.instalarAtualizacao?.(); }
-    window.electron?.onAtualizacao?.(dados => {
-      if (dados.status === 'verificando') mostrarAtualizacao('⏳ Verificando nova versão...');
-      if (dados.status === 'disponivel') { mostrarAtualizacao(`✅ Versão <strong>${dados.versao}</strong> disponível.`); document.getElementById('btn-baixar-atualizacao').style.display='inline-block'; }
-      if (dados.status === 'baixando') mostrarAtualizacao(`⬇️ Baixando... ${dados.percentual}%`);
-      if (dados.status === 'baixado') { mostrarAtualizacao(`✅ Versão ${dados.versao} pronta para instalar.`); document.getElementById('btn-instalar-atualizacao').style.display='inline-block'; }
-      if (dados.status === 'atualizado') mostrarAtualizacao(`✅ Sistema atualizado na versão ${dados.versao}.`);
-      if (dados.status === 'erro') mostrarAtualizacao('❌ ' + dados.mensagem, 'erro');
-    });
+    async function instalarAtualizacao() {
+      const r = await window.electron?.instalarAtualizacao?.();
+      if (r && !r.sucesso) mostrarAtualizacao('❌ ' + escaparTexto(r.erro), 'erro');
+    }
+    window.electron?.onAtualizacao?.(aplicarEstadoAtualizacao);
+    carregarInfoAtualizacao();
     // ============================================
     // ATUALIZAR ESTATÍSTICAS
     // ============================================

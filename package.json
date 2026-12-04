@@ -1,12 +1,12 @@
 {
   "name": "suit-tech-sistema",
-  "version": "1.0.23",
+  "version": "1.0.31",
   "description": "Sistema de Gestão SUIT-TECH - Assistência Técnica",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
-    "test": "node tests/monthly-cash.test.js && node tests/novo-atendimento.test.js",
+    "test": "node tests/monthly-cash.test.js && node tests/novo-atendimento.test.js && node tests/memory-finance.test.js",
     "build": "electron-builder",
     "postinstall": "electron-builder install-app-deps",
     "release": "electron-builder --win --publish always",

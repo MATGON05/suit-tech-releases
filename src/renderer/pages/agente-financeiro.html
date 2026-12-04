@@ -1,0 +1,118 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SUIT FINANCE AI - SUIT-TECH</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/tema-novo-overrides.css">
+  <link rel="stylesheet" href="../css/theme.css">
+  <script src="../js/theme.js"></script>
+  <style>
+    .finance-ai-wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+    .ai-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;min-height:610px;display:flex;flex-direction:column}
+    .ai-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+    .ai-mark{width:46px;height:46px;border-radius:13px;background:#142d49;color:#f28c28;display:grid;place-items:center;font-size:24px}
+    .ai-head h3{margin:0;color:var(--text)}.ai-head p{margin:4px 0 0;color:var(--text-muted);font-size:12px}
+    .ai-status{margin-left:auto;font-size:12px;color:var(--text-muted);text-align:right}.ai-status strong{display:block;color:var(--warning)}.ai-status.online strong{color:var(--success)}
+    .ai-messages{padding:20px;display:flex;flex-direction:column;gap:14px;flex:1;min-height:360px;max-height:570px;overflow:auto}
+    .ai-msg{max-width:88%;padding:12px 14px;border-radius:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+    .ai-msg.assistant{align-self:flex-start;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+    .ai-msg.user{align-self:flex-end;background:rgba(242,140,40,.14);border:1px solid rgba(242,140,40,.28);color:var(--text)}
+    .ai-compose{padding:14px;border-top:1px solid var(--border);display:flex;gap:10px}
+    .ai-compose textarea{flex:1;resize:vertical;min-height:48px;max-height:130px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px;font:inherit}
+    .ai-compose button{min-width:104px}
+    .ai-proposal{align-self:flex-start;width:min(100%,460px);border:1px solid rgba(242,140,40,.45);border-radius:12px;padding:14px;background:var(--bg)}
+    .ai-proposal h4{margin:0 0 12px;color:var(--text)}
+    .ai-proposal .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .ai-proposal label{display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px}
+    .ai-proposal input,.ai-proposal select{width:100%;min-width:0;padding:9px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px}
+    .ai-proposal .wide{grid-column:1/-1}
+    .ai-proposal-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+    .ai-side{display:flex;flex-direction:column;gap:14px}
+    .ai-side .panel{padding:16px}
+    .ai-side h3{font-size:15px;margin:0 0 10px}
+    .ai-side p,.ai-side li{font-size:12px;color:var(--text-muted);line-height:1.55}
+    .ai-side ul{padding-left:18px;margin:8px 0}
+    .ai-tip{border-left:3px solid #f28c28;padding:10px 12px;background:rgba(242,140,40,.08);font-size:12px;color:var(--text-secondary);border-radius:0 8px 8px 0}
+    .ai-memory-list{display:flex;flex-direction:column;gap:9px}.ai-memory-empty{font-size:12px;color:var(--text-muted);line-height:1.5;margin:0}.ai-memory-rule{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2)}.ai-memory-rule div{display:flex;flex-direction:column;gap:3px;min-width:0}.ai-memory-rule strong{font-size:12px;overflow-wrap:anywhere}.ai-memory-rule span{font-size:10px;color:var(--text-muted)}.ai-memory-remove{border:1px solid var(--border);background:transparent;color:var(--text-muted);border-radius:7px;padding:5px 7px;font-size:10px;cursor:pointer;white-space:nowrap}.ai-memory-remove:hover{border-color:var(--danger);color:var(--danger)}
+    .ai-quick{display:flex;flex-wrap:wrap;gap:7px}.ai-quick button{font-size:11px;padding:7px 9px}
+    @media(max-width:900px){.finance-ai-wrap{grid-template-columns:1fr}.ai-side{display:grid;grid-template-columns:1fr 1fr}.ai-panel{min-height:560px}}
+    @media(max-width:600px){.ai-side{display:flex}.ai-msg{max-width:96%}.ai-compose{flex-direction:column}.ai-compose button{width:100%}.ai-proposal .form-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo"><img src="../assets/logo.png" alt="SUIT-TECH"></span><div><h1>SUIT-TECH</h1><small>Assistência Técnica</small></div></div>
+    <div id="menu-container"></div>
+    <footer class="sidebar-footer"><span>SUIT FINANCE AI • IA local</span><br><button onclick="fazerLogout()" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px;margin-top:8px;">🚪 Sair</button></footer>
+  </aside>
+  <main class="content">
+    <header class="topbar"><div><h2>🤖 SUIT FINANCE AI</h2><small style="color:var(--text-muted)">Assistente financeiro privado da SUIT TECH</small></div><button class="btn" onclick="verificarIA()">↻ Verificar IA</button></header>
+    <div class="finance-ai-wrap">
+      <section class="ai-panel">
+        <div class="ai-head">
+          <div class="ai-mark">✦</div>
+          <div><h3>Assistente financeiro</h3><p>Registre despesas e receitas conversando</p></div>
+          <div class="ai-status" id="ai-status"><strong>Verificando...</strong><span>Ollama local</span></div>
+        </div>
+        <div class="ai-messages" id="ai-messages" aria-live="polite">
+          <div class="ai-msg assistant">Olá! Sou o SUIT FINANCE AI. Posso ajudar a organizar suas movimentações financeiras.\n\nExperimente: “Paguei R$ 180 de energia da loja” ou “Gastei R$ 35 almoçando”.\n\nNenhum lançamento será gravado sem sua confirmação.</div>
+        </div>
+        <form class="ai-compose" id="ai-form">
+          <textarea id="ai-input" maxlength="1200" placeholder="Escreva sua movimentação ou pergunta..." required></textarea>
+          <button class="btn btn-primary" id="ai-send" type="submit">Enviar ➤</button>
+        </form>
+      </section>
+      <aside class="ai-side">
+        <section class="panel">
+          <h3>⚡ Exemplos rápidos</h3>
+          <div class="ai-quick">
+            <button class="btn" data-example="Paguei R$ 180 de energia elétrica da loja">Paguei a luz</button>
+            <button class="btn" data-example="Comprei material de limpeza para a loja por R$ 28,50">Material da loja</button>
+            <button class="btn" data-example="Gastei R$ 35 almoçando na rua, despesa pessoal">Almoço pessoal</button>
+            <button class="btn" data-example="Recebi R$ 350 por um serviço na loja">Recebi por serviço</button>
+            <button class="btn" data-example="Quanto gastei este mês?">Resumo do mês</button>
+          </div>
+        </section>
+        <section class="panel" id="mobile-pair-panel">
+          <h3>📱 SUIT TECH Mobile</h3>
+          <p>Acesse clientes pelo celular usando sua rede privada Tailscale. O computador precisa estar ligado e conectado ao SUIT TECH.</p>
+          <div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);margin:10px 0;text-align:center">
+            <small style="display:block;color:var(--text-muted)">CÓDIGO DE PAREAMENTO • 10 MINUTOS</small>
+            <strong id="mobile-pair-code" style="display:block;font-size:27px;letter-spacing:7px;color:#f28c28;margin:5px 0">------</strong>
+            <small id="mobile-pair-status" style="color:var(--text-muted)">Verificando gateway...</small>
+          </div>
+          <button class="btn btn-primary" id="mobile-new-code" style="width:100%">Gerar código para celular</button>
+          <p style="margin-bottom:0">O gateway de pareamento deste Desktop usa a porta <code>3219</code>. Para disponibilizar o aplicativo móvel legado sem interferir na ponte SUIT TECH AI (porta 3218), configure uma rota HTTPS separada: <code>tailscale serve --bg --https=8443 http://127.0.0.1:3219</code>. Abra no celular o endereço Tailscale com <code>:8443</code> e mantenha o Tailscale conectado.</p>
+        </section>
+        <section class="panel">
+          <h3>🧠 Memória financeira <span id="ai-memory-count" style="float:right;color:var(--text-muted)">0</span></h3>
+          <p>Preferências aprendidas somente depois que você confirma um lançamento.</p>
+          <div id="ai-memory-list" class="ai-memory-list"><p class="ai-memory-empty">Carregando memória...</p></div>
+          <p style="margin-bottom:0">A memória guarda padrões de classificação, não valores ou saldos, e fica somente neste computador.</p>
+        </section>
+        <section class="panel">
+          <h3>🔒 Privacidade e segurança</h3>
+          <ul>
+            <li>A interpretação é feita pelo Ollama no computador.</li>
+            <li>A IA não grava diretamente no banco.</li>
+            <li>Você revisa e confirma cada lançamento.</li>
+            <li>Os dados financeiros continuam no armazenamento atual do sistema.</li>
+          </ul>
+        </section>
+        <div class="ai-tip"><strong>Primeira configuração:</strong> o SUIT TECH prepara o Ollama automaticamente no Windows e baixa o modelo avançado <code>qwen2.5:7b</code>. É necessária conexão com a internet apenas para essa preparação inicial; depois, a IA funciona localmente.</div>
+      </aside>
+    </div>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="../js/api.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/memoria-financeira.js"></script>
+<script src="../js/agente-financeiro.js"></script>
+<script src="../js/carregarMenu.js"></script>
+</body>
+</html>

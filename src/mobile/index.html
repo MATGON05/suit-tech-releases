@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102b46"><meta name="description" content="Acesso privado ao SUIT-TECH pelo celular">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+  <title>SUIT TECH Mobile</title>
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="mark">S</span><div><b>SUIT TECH</b><small>MOBILE ASSISTANT</small></div></div><span id="connection" class="status">Desconectado</span></header>
+  <main>
+    <section id="pair-screen" class="panel">
+      <div class="eyebrow">ACESSO PRIVADO</div><h1>Conectar ao seu SUIT TECH</h1>
+      <p>Abra o SUIT-TECH no computador, entre no sistema e gere um código de pareamento na área SUIT FINANCE AI.</p>
+      <label for="pair-code">Código de pareamento</label><input id="pair-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      <button id="pair-btn" class="primary">Conectar dispositivo</button><p id="pair-error" class="feedback" role="status"></p>
+      <p class="hint">O código é usado apenas no primeiro pareamento. Depois, este celular fica confiável por 30 dias. O acesso funciona somente pela sua rede privada Tailscale.</p>
+    </section>
+
+    <section id="app-screen" hidden>
+      <div class="welcome"><div><div class="eyebrow">PAINEL REMOTO</div><h1>Olá! 👋</h1><p>Seu computador é a central. Os dados são gravados no mesmo SUIT TECH.</p></div><button id="logout" class="ghost">Sair</button></div>
+      <nav class="tabs"><button class="tab active" data-tab="novo">＋ Cliente</button><button class="tab" data-tab="orcamento">📋 Orçamento</button><button class="tab" data-tab="financeiro">💰 Financeiro</button><button class="tab" data-tab="buscar">⌕ Consultar</button></nav>
+      <section id="tab-novo" class="panel">
+        <div class="section-title"><div><div class="eyebrow">CADASTRO RÁPIDO</div><h2>Novo cliente</h2></div><span class="chip">Clientes</span></div>
+        <label for="voice-command">Fale ou digite os dados do cliente</label>
+        <div class="voice-row"><textarea id="voice-command" rows="2" placeholder="Ex.: João Silva, telefone 24999999999, CPF..., endereço..."></textarea><button id="mic" class="mic" aria-label="Ditado por voz">🎙️</button></div>
+        <button id="parse-voice" class="secondary">Organizar dados ditados</button>
+        <div class="divider"></div>
+        <form id="customer-form">
+          <label for="nome">Nome completo *</label><input id="nome" required maxlength="120" autocomplete="name" placeholder="Nome do cliente">
+          <label for="telefone">Telefone / WhatsApp *</label><input id="telefone" required maxlength="30" inputmode="tel" autocomplete="tel" placeholder="(24) 99999-9999">
+          <label for="cpf">CPF</label><input id="cpf" maxlength="20" inputmode="numeric" placeholder="Opcional">
+          <label for="email">E-mail</label><input id="email" type="email" maxlength="120" autocomplete="email" placeholder="cliente@email.com">
+          <label for="endereco">Endereço</label><input id="endereco" maxlength="200" autocomplete="street-address" placeholder="Rua, número e bairro">
+          <button id="save-customer" class="primary" type="submit">Salvar cliente no SUIT TECH</button>
+        </form>
+        <p id="save-feedback" class="feedback" role="status"></p>
+      </section>
+      <section id="tab-orcamento" class="panel" hidden>
+        <div class="section-title"><div><div class="eyebrow">ORÇAMENTO RÁPIDO</div><h2>Novo orçamento</h2></div><span class="chip">Serviços</span></div>
+        <p class="hint">O orçamento será salvo no mesmo cadastro de orçamentos do computador, inicialmente como pendente e não pago.</p>
+        <form id="budget-form">
+          <label for="budget-client">Cliente *</label><select id="budget-client" required><option value="">Carregando clientes...</option></select>
+          <label for="budget-device">Tipo de aparelho *</label><select id="budget-device" required><option value="">Selecione</option><option>Celular</option><option>Notebook</option><option>Videogame</option><option>Tablet</option><option>Computador</option><option>Smartwatch</option><option>Televisor</option><option>Impressora</option><option>Outro</option></select>
+          <div class="form-grid-mobile"><div><label for="budget-brand">Marca</label><input id="budget-brand" maxlength="80" placeholder="Ex.: Samsung"></div><div><label for="budget-model">Modelo</label><input id="budget-model" maxlength="100" placeholder="Ex.: Galaxy A54"></div></div>
+          <div class="form-grid-mobile"><div><label for="budget-serial">Nº de série</label><input id="budget-serial" maxlength="100"></div><div><label for="budget-color">Cor</label><input id="budget-color" maxlength="50"></div></div>
+          <label for="budget-problem">Defeito / solicitação</label><textarea id="budget-problem" rows="2" maxlength="1500" placeholder="Descreva o problema informado pelo cliente"></textarea>
+          <label for="budget-service">Serviço previsto</label><textarea id="budget-service" rows="2" maxlength="1500" placeholder="O que será feito"></textarea>
+          <div class="form-grid-mobile"><div><label for="budget-labor">Mão de obra (R$) *</label><input id="budget-labor" type="number" min="0" step="0.01" required inputmode="decimal"></div><div><label for="budget-extra">Custos extras (R$)</label><input id="budget-extra" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div></div>
+          <label for="budget-notes">Diagnóstico / observações</label><textarea id="budget-notes" rows="2" maxlength="1500"></textarea>
+          <div class="budget-total"><span>Total previsto</span><strong id="budget-total">R$ 0,00</strong></div>
+          <button id="save-budget" class="primary" type="submit">Salvar orçamento no SUIT TECH</button>
+        </form>
+        <p id="budget-feedback" class="feedback" role="status"></p>
+      </section>
+      <section id="tab-financeiro" class="panel" hidden>
+        <div class="section-title"><div><div class="eyebrow">SUIT FINANCE AI</div><h2>Assistente financeiro</h2></div><span class="chip">IA no computador</span></div>
+        <p class="hint">Converse por texto ou voz. A IA roda no computador e consulta o mesmo caixa. Nenhum lançamento é gravado sem sua confirmação.</p>
+        <div class="finance-summary" id="finance-summary"><div><span>Entradas da empresa</span><strong id="sum-income">—</strong></div><div><span>Despesas da empresa</span><strong id="sum-expense">—</strong></div><div><span>Saldo operacional</span><strong id="sum-balance">—</strong></div><small id="sum-period">Resumo do mês atual</small></div>
+        <div id="finance-messages" class="finance-messages" aria-live="polite"><div class="finance-msg assistant">Olá! Posso registrar entradas e despesas ou consultar seu resumo financeiro. Ex.: “Paguei R$ 85 em peças para a loja” ou “Quanto entrou este mês?”</div></div>
+        <form id="finance-form"><label for="finance-input">Sua mensagem</label><div class="voice-row"><textarea id="finance-input" rows="2" maxlength="1200" placeholder="Digite ou dite sua movimentação/pergunta..."></textarea><button id="finance-mic" class="mic" type="button" aria-label="Falar">🎙️</button></div><button id="finance-send" class="primary" type="submit">Enviar para o SUIT FINANCE AI</button></form>
+        <p id="finance-feedback" class="feedback" role="status"></p>
+        <button id="finance-refresh" class="secondary" type="button">Atualizar resumo do caixa</button>
+      </section>
+      <section id="tab-buscar" class="panel" hidden>
+        <div class="section-title"><div><div class="eyebrow">BASE DE CLIENTES</div><h2>Consultar clientes</h2></div></div>
+        <div class="search-row"><input id="search" placeholder="Nome, telefone, e-mail ou CPF"><button id="search-btn" class="secondary">Buscar</button></div>
+        <div id="results" class="results"><p class="hint">Pesquise para localizar clientes já cadastrados.</p></div>
+      </section>
+      <p id="trusted-note" class="security-note">🔒 Conexão privada • Este dispositivo fica autorizado por 30 dias • Mesmo banco de dados do computador</p>
+    </section>
+  </main>
+  <footer>SUIT TECH LTDA · Assistente móvel privado</footer>
+  <script src="app.js"></script>
+</body>
+</html>

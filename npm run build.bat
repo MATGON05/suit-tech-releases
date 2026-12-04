@@ -1,1 +1,1 @@
-npm run build
+npm.cmd run build
